@@ -34,17 +34,22 @@ Le tableau~\ref{tab:limites-llm} résume ces limites, leurs conséquences pour l
 \begin{table}[H]
     \centering
     \small
-    \begin{tabular}{p{3cm} p{5.6cm} p{5.6cm}}
-        \toprule
-        \textbf{Limite} & \textbf{Conséquence pour le réseau} & \textbf{Atténuation possible} \\
-        \midrule
-        Hallucination & Commande inexistante, syntaxe d'un autre constructeur, diagnostic faux & Outils de vérification \cite{mondal2023}, RAG \cite{lewis2020} \\
-        Non-déterminisme & Opérations difficiles à reproduire et à contrôler & Vérification systématique, journalisation \\
-        Compréhension imparfaite & Effets d'une modification mal anticipés sur le reste du réseau & Tests sur une copie virtuelle du réseau \\
-        Données obsolètes & Méconnaissance de l'état réel et des failles récentes & Appel d'outils, RAG \cite{lewis2020} \\
-        Latence & Inadapté aux décisions en temps réel & Usage limité au diagnostic et à la planification \\
-        Confidentialité & Données sensibles transmises à un prestataire & Modèles exécutés localement \\
-        \bottomrule
+    \renewcommand{\arraystretch}{1.55}
+    \setlength{\tabcolsep}{7pt}
+    \arrayrulecolor{utcgris}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}}
+        \rowcolor{utcgris}
+        \textcolor{white}{\textbf{Limite}} & \textcolor{white}{\textbf{Conséquence pour le réseau}} & \textcolor{white}{\textbf{Atténuation possible}} \\
+        \textbf{Hallucination} & Commande inexistante, syntaxe d'un autre constructeur, diagnostic faux & Outils de vérification \cite{mondal2023}, RAG \cite{lewis2020} \\
+        \rowcolor{utcjaune!15}
+        \textbf{\mbox{Non-déterminisme}} & Opérations difficiles à reproduire et à contrôler & Vérification systématique, journalisation \\
+        \textbf{Compréhension imparfaite} & Effets d'une modification mal anticipés sur le reste du réseau & Tests sur une copie virtuelle du réseau \\
+        \rowcolor{utcjaune!15}
+        \textbf{Données obsolètes} & Méconnaissance de l'état réel et des failles récentes & Appel d'outils, RAG \cite{lewis2020} \\
+        \textbf{Latence} & Inadapté aux décisions en temps réel & Usage limité au diagnostic et à la planification \\
+        \rowcolor{utcjaune!15}
+        \textbf{Confidentialité} & Données sensibles transmises à un prestataire & Modèles exécutés localement \\
+        \specialrule{1.2pt}{0pt}{0pt}
     \end{tabular}
     \caption{Principales limites des LLM pour l'administration réseau}
     \label{tab:limites-llm}
