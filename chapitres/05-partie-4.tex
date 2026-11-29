@@ -1,12 +1,117 @@
 \chapter{Vers l'administration autonome : limites, risques et perspectives}
 \label{chap:partie-4}
 
-\section{Plan}
-\begin{itemize}
-    \item Limites des LLM : hallucination, non-déterminisme, compréhension imparfaite, données obsolètes
-    \item Limites réseaux : temps réel, latence
-    \item Sécurité : injection de prompt, attaques contre les agents, human-in-the-loop
-\end{itemize}
+\textbf{Question directrice :} Quelles sont les raisons qui freinent aujourd'hui l'utilisation de l'IA dans l'administration des réseaux ?
 
-\section{Texte}
-À rédiger.
+% =============================================================
+\section{Limites des LLM : hallucinations, non-déterminisme, compréhension imparfaite, données obsolètes}
+\label{sec:limites-llm}
+
+Les parties précédentes ont montré que les LLM et les agents pouvaient apporter une aide réelle à l'administration des réseaux. Leur utilisation reste cependant limitée aujourd'hui, en particulier lorsqu'il s'agit d'agir directement sur l'infrastructure. Une première série de limites tient au fonctionnement même des modèles.
+
+La plus connue est le phénomène d'hallucination, c'est-à-dire la production d'une réponse qui paraît plausible mais qui est fausse ou qui ne repose sur aucune donnée réelle \cite{ji2023}. Dans le domaine des réseaux, un modèle pourrait par exemple proposer une commande qui n'existe pas, utiliser la syntaxe d'un autre constructeur ou donner une explication de panne convaincante mais incorrecte. Comme évoqué au chapitre~\ref{chap:partie-2}, des travaux ont montré qu'un LLM utilisé seul produisait des configurations de routeurs comportant des erreurs, et que leur qualité s'améliorait lorsque le modèle était associé à des outils de vérification capables de détecter ces erreurs et de les lui signaler \cite{mondal2023}. La fiabilité ne dépendrait donc pas uniquement du modèle, mais aussi des mécanismes de contrôle qui l'entourent.
+
+Une deuxième limite concerne le caractère non déterministe des réponses. Un LLM génère son texte de manière probabiliste, si bien qu'une même question peut donner lieu à des réponses différentes d'une fois sur l'autre. Cela peut poser problème dans l'administration réseau, où l'on attend généralement qu'une même opération produise toujours le même résultat, afin de pouvoir la reproduire et la contrôler.
+
+Il faut également souligner que la compréhension d'un LLM reste imparfaite. Le modèle ne dispose pas d'une représentation précise du réseau : il s'appuie sur des régularités statistiques apprises à partir de textes. Il peut ainsi avoir des difficultés à raisonner sur l'ensemble d'une infrastructure, par exemple pour anticiper l'effet d'une modification de routage sur d'autres équipements. Une évaluation de plusieurs modèles sur des tâches de configuration réseau a d'ailleurs montré que leurs résultats variaient selon les tâches, et que les plus complexes, comme la génération de code de configuration, n'étaient accessibles qu'aux modèles les plus grands \cite{wang2024netconfeval}. Par ailleurs, les fichiers de configuration et les journaux peuvent être trop volumineux pour être transmis en entier au modèle, ce qui oblige à sélectionner les informations fournies au risque d'en oublier certaines.
+
+Enfin, les connaissances d'un LLM s'arrêtent à la date de son entraînement. Il peut donc ignorer de nouvelles versions de logiciels, des commandes devenues obsolètes ou des vulnérabilités récemment découvertes. Surtout, il ne connaît pas l'état réel du réseau qu'il doit administrer. Comme évoqué aux chapitres~\ref{chap:partie-2} et~\ref{chap:partie-3}, cette limite peut être atténuée en permettant au modèle de consulter des sources externes ou d'interroger directement l'infrastructure \cite{lewis2020}. La qualité des réponses dépend alors de la fiabilité et de l'actualité de ces sources.
+
+% =============================================================
+\section{Contraintes propres aux réseaux : temps réel, latence}
+\label{sec:contraintes-reseaux}
+
+Une deuxième série de limites tient aux exigences propres aux réseaux. La génération d'une réponse par un LLM prend généralement plusieurs secondes, et un agent qui enchaîne plusieurs étapes de raisonnement et d'appels d'outils peut mettre bien plus de temps. Or certains mécanismes réseau doivent réagir en quelques millisecondes, par exemple pour rediriger le trafic après la panne d'un lien. Les LLM ne semblent donc pas adaptés aux décisions qui doivent être prises en temps réel. Leur intérêt se situe plutôt dans des tâches d'administration moins urgentes, comme la planification, le diagnostic ou la préparation de configurations, ce qui correspond au périmètre de notre étude.
+
+Les conséquences d'une erreur constituent une autre contrainte importante. Une mauvaise configuration peut se propager à plusieurs équipements, interrompre des services ou même empêcher l'administrateur d'accéder à distance à l'équipement modifié. Revenir à l'état précédent n'est pas toujours simple, en particulier lorsque plusieurs équipements ont été modifiés en même temps.
+
+Il faut aussi prendre en compte le coût et la confidentialité. Les modèles les plus performants demandent d'importantes ressources de calcul et sont souvent proposés sous forme de services en ligne. Leur utilisation implique alors de transmettre à un prestataire extérieur des informations parfois sensibles, comme des configurations ou des journaux. Des modèles plus légers peuvent être exécutés localement, mais ils sont généralement moins performants.
+
+Enfin, les réseaux réunissent souvent des équipements de plusieurs constructeurs, dont les syntaxes et les comportements diffèrent. Certains sont peu documentés publiquement, et donc peu présents dans les données ayant servi à entraîner les modèles.
+
+Le tableau~\ref{tab:limites-llm} résume ces limites, leurs conséquences pour l'administration réseau et les pistes d'atténuation.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{p{3cm} p{5.6cm} p{5.6cm}}
+        \toprule
+        \textbf{Limite} & \textbf{Conséquence pour le réseau} & \textbf{Atténuation possible} \\
+        \midrule
+        Hallucination & Commande inexistante, syntaxe d'un autre constructeur, diagnostic faux & Outils de vérification \cite{mondal2023}, RAG \cite{lewis2020} \\
+        Non-déterminisme & Opérations difficiles à reproduire et à contrôler & Vérification systématique, journalisation \\
+        Compréhension imparfaite & Effets d'une modification mal anticipés sur le reste du réseau & Tests sur une copie virtuelle du réseau \\
+        Données obsolètes & Méconnaissance de l'état réel et des failles récentes & Appel d'outils, RAG \cite{lewis2020} \\
+        Latence & Inadapté aux décisions en temps réel & Usage limité au diagnostic et à la planification \\
+        Confidentialité & Données sensibles transmises à un prestataire & Modèles exécutés localement \\
+        \bottomrule
+    \end{tabular}
+    \caption{Principales limites des LLM pour l'administration réseau}
+    \label{tab:limites-llm}
+\end{table}
+
+% =============================================================
+\section{Sécurité : injection de prompts, attaques contre les agents}
+\label{sec:securite}
+
+L'utilisation de LLM, et plus encore d'agents capables d'agir sur leur environnement, introduit également de nouveaux risques de sécurité. Le plus important est l'injection de prompts, considérée comme le premier risque pour les applications fondées sur des LLM \cite{owasp2025}. Elle consiste à insérer, dans les données traitées par le modèle, des instructions que celui-ci risque d'exécuter comme si elles venaient d'un utilisateur légitime.
+
+Cette injection peut être directe, lorsque l'attaquant s'adresse lui-même au modèle, ou indirecte, lorsque les instructions sont cachées dans des contenus que le modèle va consulter \cite{greshake2023}. Cette seconde forme pourrait être particulièrement dangereuse dans l'administration réseau. Un agent lit en effet en permanence des données dont une partie peut être modifiée par un attaquant, comme des messages de journaux, des noms d'équipements ou des tickets d'incident. Un message de journal volontairement falsifié pourrait par exemple contenir une instruction demandant à l'agent de désactiver une règle de pare-feu (figure~\ref{fig:injection-prompt}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{fig_injection_prompt}
+    \caption{Exemple d'injection de prompt indirecte via un journal falsifié}
+    \label{fig:injection-prompt}
+\end{figure}
+
+D'autres risques concernent plus spécifiquement les agents. Un agent disposant de droits trop étendus pourrait transformer une simple manipulation en action concrète sur l'infrastructure. Les informations sur lesquelles il s'appuie pourraient également être volontairement altérées. Dans un système multi-agents, un agent trompé pourrait transmettre des informations erronées aux autres, ce qui rejoint le risque de propagation des erreurs évoqué au chapitre~\ref{chap:partie-3}. Un agent manipulé pourrait enfin divulguer des informations confidentielles, comme des configurations ou des mots de passe.
+
+À ce jour, il n'existe pas de protection complète contre l'injection de prompts. La sécurité repose donc surtout sur la manière dont le système est conçu, et en particulier sur les mécanismes de garantie qui l'entourent.
+
+% =============================================================
+\section{Les mécanismes de garantie}
+\label{sec:garanties}
+
+Les limites précédentes ne rendent pas impossible l'utilisation d'agents. Elles imposent cependant de les entourer de mécanismes qui réduisent la probabilité d'une erreur et en limitent les conséquences.
+
+Le premier est la limitation des droits. Un agent ne devrait disposer que des droits strictement nécessaires à sa tâche, et il paraît utile de distinguer les outils qui consultent le réseau (état des interfaces, tables de routage, journaux) de ceux qui le modifient. L'OWASP considère d'ailleurs l'autonomie excessive (\emph{excessive agency}) d'un agent, c'est-à-dire des droits ou des fonctionnalités plus étendus que nécessaire, comme l'un des principaux risques des applications fondées sur des LLM \cite{owasp2025}. Dans l'exemple de la figure~\ref{fig:injection-prompt}, un agent de diagnostic limité à la lecture ne pourrait pas désactiver la règle de pare-feu, même s'il était trompé.
+
+Le deuxième concerne les contrôles préalables. Avant d'être appliquée, une configuration peut être analysée par un outil de vérification capable de détecter des erreurs de syntaxe ou des incohérences avec les règles du réseau, ou testée sur une copie virtuelle de l'infrastructure. C'est ce couplage entre le LLM et des vérificateurs qui a permis d'obtenir des configurations correctes avec beaucoup moins d'interventions humaines \cite{mondal2023}.
+
+Le troisième est la possibilité de retour arrière. Toute modification devrait s'accompagner d'une procédure permettant de revenir à l'état précédent. Certains équipements proposent déjà une validation à confirmer : si la modification n'est pas confirmée dans un délai donné, par exemple parce qu'elle a coupé l'accès à distance, l'équipement revient automatiquement à sa configuration précédente.
+
+Enfin, la journalisation de toutes les actions réalisées par l'agent, ainsi que des données et du raisonnement qui les ont motivées, permet d'analyser un incident après coup et d'en déterminer les causes.
+
+Ces mécanismes ne suppriment pas le besoin d'un contrôle humain, mais ils permettent d'en réduire le coût : plus une action est vérifiée et réversible, plus il devient acceptable de la confier à un agent.
+
+% =============================================================
+\section{Human-in-the-loop : le maintien de l'humain dans la boucle}
+\label{sec:hitl}
+
+Ces différentes limites conduisent à maintenir un contrôle humain, au moins pour les décisions les plus sensibles. Ce contrôle peut prendre plusieurs formes, selon la place laissée à l'humain dans le processus :
+
+\begin{enumerate}
+    \item \textbf{Human-in-the-loop} : l'humain doit valider chaque action importante avant qu'elle soit exécutée.
+    \item \textbf{Human-on-the-loop} : le système agit seul, mais un humain le surveille et peut interrompre ou annuler ses actions.
+    \item \textbf{Human-out-of-the-loop} : le système agit sans supervision humaine directe.
+\end{enumerate}
+
+Comme vu au chapitre~\ref{chap:partie-3}, ces formes de contrôle correspondent à différents niveaux de l'échelle d'autonomie des réseaux définie par le TM Forum \cite{tmforum-ig1218}.
+
+Le maintien de l'humain répond également à des questions de responsabilité et de réglementation. Lorsqu'une action automatique provoque un incident, il faut en effet pouvoir déterminer qui en est responsable. Le règlement européen sur l'intelligence artificielle considère d'ailleurs comme à haut risque les systèmes d'IA utilisés pour la sécurité des infrastructures numériques critiques, et exige pour ces systèmes un contrôle humain effectif \cite{aiact2024}.
+
+Ce contrôle humain présente néanmoins ses propres limites. Il ralentit le traitement des opérations, ce qui réduit l'intérêt de l'automatisation. Un administrateur pourrait aussi avoir tendance à valider sans vérification approfondie les propositions d'un système qui se trompe rarement, surtout si les demandes de validation sont nombreuses. Une approche progressive semble donc plus adaptée : les actions de consultation et de diagnostic pourraient être réalisées de manière autonome, tandis que les modifications les plus sensibles, comme celles qui touchent au routage ou au filtrage, resteraient soumises à une validation humaine (figure~\ref{fig:controle-humain}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{fig_controle_humain}
+    \caption{Niveau de contrôle humain selon la criticité des actions}
+    \label{fig:controle-humain}
+\end{figure}
+
+% =============================================================
+\section*{Perspectives}
+\addcontentsline{toc}{section}{Perspectives}
+
+Plusieurs pistes cherchent à dépasser ces limites : la vérification automatique des configurations et les copies virtuelles du réseau, des modèles plus petits spécialisés dans les réseaux et exécutables localement, ainsi que des méthodes d'évaluation communes pour mesurer la fiabilité de ces systèmes sur des tâches réelles. D'autres travaux visent à standardiser la manière dont les agents accèdent aux outils et échangent entre eux, ce qui faciliterait le contrôle et la traçabilité de leurs actions. En l'état, les LLM et les agents ne semblent pas encore pouvoir administrer un réseau de manière entièrement autonome. Leur usage paraît plus réaliste sous la forme d'une automatisation supervisée, dans laquelle l'humain conserve le contrôle des décisions les plus critiques.
