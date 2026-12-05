@@ -119,4 +119,18 @@ Ce contrôle humain présente néanmoins ses propres limites. Il ralentit le tra
 \section*{Perspectives}
 \addcontentsline{toc}{section}{Perspectives}
 
-Plusieurs pistes cherchent à dépasser ces limites : la vérification automatique des configurations et les copies virtuelles du réseau, des modèles plus petits spécialisés dans les réseaux et exécutables localement, ainsi que des méthodes d'évaluation communes pour mesurer la fiabilité de ces systèmes sur des tâches réelles. D'autres travaux visent à standardiser la manière dont les agents accèdent aux outils et échangent entre eux, ce qui faciliterait le contrôle et la traçabilité de leurs actions. En l'état, les LLM et les agents ne semblent pas encore pouvoir administrer un réseau de manière entièrement autonome. Leur usage paraît plus réaliste sous la forme d'une automatisation supervisée, dans laquelle l'humain conserve le contrôle des décisions les plus critiques.
+Plusieurs pistes cherchent à dépasser les limites présentées dans ce chapitre.
+
+\paragraph{Vérifier avant d'appliquer.}
+La première consiste à renforcer la vérification automatique. Mondal et al. ont montré qu'un LLM associé à des vérificateurs de syntaxe et de sémantique produit des configurations correctes avec beaucoup moins d'interventions humaines \cite{mondal2023}. Cette logique peut être étendue grâce aux copies virtuelles du réseau, souvent appelées jumeaux numériques, sur lesquelles une modification est testée avant d'être appliquée à l'infrastructure réelle. Plus ces vérifications seront fiables, plus il deviendra acceptable de confier des actions à un agent.
+
+\paragraph{Des modèles plus petits et spécialisés.}
+Les modèles les plus performants sont aujourd'hui volumineux et souvent proposés en ligne, ce qui pose des problèmes de coût et de confidentialité. Des modèles plus petits, spécialisés dans les réseaux et exécutables localement, permettraient de garder les configurations chez l'opérateur. Leur principal défi reste la performance : l'évaluation NetConfEval montre que les tâches les plus complexes restent pour l'instant réservées aux grands modèles \cite{wang2024netconfeval}.
+
+\paragraph{Standardiser les échanges des agents.}
+Des protocoles comme MCP, pour l'accès aux outils, et A2A, pour la communication entre agents, sont en cours d'adoption \cite{mcp-spec,a2a-spec} (chapitre~\ref{chap:partie-3}). En imposant un passage par des interfaces décrites et délimitées, ils facilitent la limitation des droits, la journalisation et donc le contrôle des actions. Des propositions soumises à l'IETF étudient d'ailleurs leur application à la gestion des réseaux \cite{yang2026}. Les questions d'identité et de responsabilité qu'ils soulèvent restent cependant à résoudre.
+
+\paragraph{Évaluer sur des cas réels.}
+Enfin, il manque des méthodes d'évaluation communes. L'expérience ShowNet reste, à notre connaissance, la seule évaluation détaillée sur un grand réseau réel, et elle repose sur l'avis des utilisateurs plutôt que sur une mesure objective \cite{nakamura2026}. Des bancs d'essai partagés, comme NetArena pour les agents d'automatisation réseau \cite{zhou2026}, permettraient de comparer les systèmes et de mesurer leurs progrès sur des tâches réalistes.
+
+En l'état, les LLM et les agents ne semblent pas encore pouvoir administrer un réseau de manière entièrement autonome. Leur usage paraît plus réaliste sous la forme d'une automatisation supervisée, dans laquelle l'humain conserve le contrôle des décisions les plus critiques. Les pistes présentées ici pourraient toutefois déplacer progressivement cette frontière, en élargissant la part des actions qu'il devient acceptable de déléguer.
