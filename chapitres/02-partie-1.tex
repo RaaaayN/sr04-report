@@ -1,14 +1,65 @@
 \chapter{De l'administration traditionnelle aux réseaux autonomes}
 \label{chap:partie-1}
 
-\section{Plan}
-\begin{itemize}
-    \item Complexification des infrastructures
-    \item Limites de l'administration manuelle
-    \item Network automation, autonomic networks, Zero-Touch Network Management
-    \item Intent-Based Networking, closed-loop automation
-    \item Différence entre automatisation et autonomie
-\end{itemize}
+\section{Complexification des infrastructures, limites de l'administration manuelle}
 
-\section{Texte}
-À rédiger.
+Traditionnellement, la surveillance des réseaux repose sur des règles et des seuils configurés manuellement par un administrateur sur chaque équipement. Les équipements remontent des informations (métriques, journaux) vers un outil de supervision, et des alertes sont alors déclenchées si des conditions prédéfinies sont remplies. Ce modèle permet une surveillance simple et indépendante des constructeurs.
+
+Il atteint cependant ses limites dès lors que l'administrateur doit lui-même intervenir en cas d'incident, et rester cohérent malgré un grand nombre d'équipements, de services et de technologies.
+
+Se reposer sur un administrateur veut dire accepter que des erreurs humaines puissent survenir, or elles sont à l'origine d'une grande partie des pannes \cite{boutaba2018}, et que le temps de réaction aux incidents soit long. De plus, les informations rapportées par les équipements ne permettent que de traiter les évènements de manière isolée, et sans corrélation cause à effet entre les évènements, l'analyse de la racine des incidents est ralentie. Ensuite, des règles statiques qui doivent être modifiées à la main empêchent de s'adapter aux conditions dynamiques du réseau, ce qui peut générer des fausses alertes et potentiellement une baisse de vigilance (on parle d'\emph{alert fatigue}, c'est-à-dire une lassitude face aux alertes).
+Enfin, une telle approche reste seulement réactive et non proactive : les incidents ne sont traités qu'après leur impact sur le réseau, sans pouvoir être anticipés.
+
+\section{L'automatisation des réseaux}
+
+La première réponse à ces limites est l'automatisation des réseaux (\emph{network automation}), c'est-à-dire l'utilisation de mécanismes logiciels pour exécuter automatiquement des tâches de gestion réseau. Elle s'appuie sur des scripts, des outils de gestion de configuration et des interfaces programmables pour piloter les équipements.
+
+Par exemple, le Zero-Touch Provisioning (ZTP) est une stratégie qui permet aux équipements neufs, une fois branchés, de récupérer les données nécessaires à leur configuration sur un serveur. Ainsi, un technicien n'a pas besoin de se rendre sur place, ce qui représente un gain de temps et de coût. Cette tâche est certes automatisée, mais elle est définie à l'avance, il n'y a pas de décision à prendre \cite{rfc8572}.
+
+Les réseaux IP traditionnels sont complexes et difficiles à gérer : comme évoqué plus tôt, il est difficile de faire une bonne gestion de réseaux avec des règles prédéfinies, et de les reconfigurer en fonction des erreurs et des changements éventuels. De plus, les réseaux actuels sont intégrés verticalement, c'est-à-dire que les plans de contrôle et de données sont regroupés en un seul ensemble \cite{kreutz2015}. Cela freine la flexibilité et l'innovation, empêchant l'évolution de l'infrastructure des réseaux.
+
+Le Software-Defined Networking (SDN) change cette configuration : le plan de contrôle (qui décide comment gérer le réseau) et le plan de données (qui transfère les données selon les décisions du plan de contrôle) sont séparés, et le plan de contrôle est centralisé dans un contrôleur logiciel, rendant le réseau programmable \cite{kreutz2015}. Le contrôleur a une vue globale du réseau, ce qui facilite la collecte de données et l'action sur les équipements \cite{boutaba2018}.
+
+L'automatisation rend les opérations plus rapides et reproductibles, mais elle exécute des procédures définies à l'avance par un humain : elle ne décide pas. Il y a besoin de raisonnement dans la gestion des réseaux, car face à des réseaux qui évoluent rapidement et qui sont très hétérogènes, une simple automatisation ne suffit pas \cite{boutaba2018}.
+
+Le SDN met en avant la pertinence d'utiliser le machine learning (ML) dans la gestion des réseaux \cite{boutaba2018}, car le ML a besoin de données pour apprendre, puis d'un moyen pour agir sur le réseau : ce sont deux choses que lui fournit le SDN. Si le ML a eu beaucoup de succès dans des domaines tels que la détection d'anomalies, la reconnaissance de motifs ou encore la synthèse vocale, son déploiement est encore limité dans le domaine de la gestion de réseau \cite{boutaba2018}. Ainsi, le ML pourrait apporter la capacité de raisonnement qui manque à l'automatisation, et c'est ce qui permet d'envisager les réseaux autonomes, présentés dans la sous-partie suivante.
+
+\section{Les cadres des réseaux autonomes}
+
+Les réseaux autonomes vont encore plus loin que les réseaux automatisés. Un réseau autonome est capable de décider et d'agir en observant son environnement, avec une intervention humaine minimale. Cette idée vient des travaux d'IBM sur l'informatique autonomique (\emph{autonomic computing}) au début des années 2000 \cite{kephart2003}.
+
+Quatre propriétés principales définissent l'informatique autonomique : l'auto-configuration, l'auto-optimisation, l'auto-réparation, et enfin l'auto-protection \cite{kephart2003}.
+
+La configuration se fait traditionnellement manuellement, ce qui prend du temps et peut être à l'origine d'erreurs. L'auto-configuration résout ces problèmes, et s'adapte automatiquement à des politiques de haut niveau en fonction d'objectifs de l'entreprise.
+
+Ensuite, plutôt que d'avoir des centaines de paramètres réglés à la main, dont le nombre augmente au fur et à mesure de l'ajout de nouveaux composants, l'auto-optimisation consiste à avoir des composants et des systèmes qui cherchent continuellement des pistes d'amélioration et apprennent au fil du temps à faire les choix les plus appropriés pour améliorer leur efficacité.
+
+De plus, l'auto-réparation permet un gain de temps immense par rapport à des départements de techniciens pour qui une réparation peut prendre plusieurs semaines : l'informatique autonomique recherche, diagnostique et résout les problèmes en continu, dans les logiciels comme dans le matériel.
+
+Enfin, en plus des pare-feu et des outils de détection d'intrusion, l'auto-protection permet à l'informatique autonomique de décider non seulement comment protéger le système comme un ensemble, mais aussi d'anticiper les problèmes et de prendre les mesures nécessaires pour les éviter.
+
+Replacées dans les réseaux, ces quatre propriétés désignent un réseau capable de se configurer, de s'améliorer, de détecter et corriger ses pannes et de se sécuriser avec une intervention humaine réduite.
+
+Plusieurs cadres de référence définissent aujourd'hui l'objectif des réseaux autonomes, notamment le Zero-Touch Network and Service Management (ZSM) et l'Intent-Based Networking (IBN).
+
+L'ETSI (Institut européen des normes de télécommunications) est à l'origine du groupe de spécification ZSM, créé en 2017 afin de permettre une gestion automatisée des réseaux et des services de bout en bout, dans un environnement multi-constructeurs \cite{elrajab2023}. Le cadre ZSM comprend plusieurs opérations courantes qui sont exécutées sans intervention humaine, comme la création de nouveaux services qui répondent aux besoins des utilisateurs, l'amélioration de l'utilisation des réseaux et des ressources, ou encore le provisionnement afin de réduire les erreurs de configuration manuelles \cite{elrajab2023}.
+
+Contrairement au ZTP présenté plus haut, qui automatise une tâche précise, le ZSM vise la gestion de l'ensemble du réseau. Il repose pour cela sur des boucles fermées et sur une gestion fondée sur les données, qui laisse une place à l'apprentissage automatique et à l'IA \cite{etsi2019}.
+
+L'IBN est une approche dans laquelle l'opérateur exprime au système des objectifs et des résultats attendus, appelés intentions (\emph{intents}). Ce dernier est chargé de décider comment atteindre ces objectifs en les traduisant en actions, puis les met en \oe uvre, et enfin vérifie en continu leur réalisation \cite{clemm2022}. Par exemple, l'opérateur peut demander d'interdire l'accès SSH aux équipements depuis le Wi-Fi invités, et le système se charge de déterminer les règles à appliquer et les équipements sur lesquels les appliquer. Il vérifie ensuite que la règle est respectée, et s'adapte si le réseau change. Les LLM sont aujourd'hui étudiés pour l'étape de traduction (voir partie~\ref{chap:partie-2}).
+
+\section{La boucle fermée (\emph{closed-loop automation})}
+
+Les systèmes autonomes sont constitués de plusieurs éléments autonomiques qui interagissent entre eux. Les éléments autonomiques gèrent chacun un ou plusieurs composants et rendent des services à des humains ou à d'autres éléments autonomiques \cite{kephart2003}.
+
+Chaque élément autonomique surveille la ressource qu'il gère, analyse son état, planifie une action puis l'exécute en s'appuyant sur une base de connaissances : c'est la boucle MAPE-K (\emph{Monitor, Analyze, Plan, Execute -- Knowledge}) \cite{kephart2003}, principe de la boucle fermée sur lequel reposent les cadres de référence des réseaux autonomes.
+
+Appliquée aux réseaux, cette boucle consiste à observer l'état du réseau, analyser, décider, agir, puis vérifier l'effet, sans intervention humaine. C'est ce qui distingue un réseau autonome d'un réseau simplement automatisé.
+
+Ce modèle est détaillé en partie~\ref{chap:partie-3}, où il est appliqué aux agents.
+
+\section{De l'automatisation à l'autonomie : des niveaux progressifs}
+
+Étant donné le grand nombre d'exigences à satisfaire, le passage d'un réseau automatisé à un réseau autonome doit se faire progressivement. Afin de mesurer cette progression, le TM Forum a défini une échelle commune des niveaux d'autonomie \cite{tmforum2019}. Elle comprend six niveaux : le plus bas (niveau 0) étant une gestion entièrement manuelle et le plus haut (niveau 5) un réseau entièrement autonome. Entre les deux, le système assiste d'abord l'humain, puis prend en charge une part croissante des décisions, d'abord dans des situations limitées. Ce qui distingue les niveaux est donc la part des décisions prises par le système plutôt que par l'humain. La partie~\ref{chap:partie-3} s'appuie sur cette échelle pour situer les LLM et les agents.
+
+Monter dans cette échelle suppose des capacités d'analyse et de décision que la simple automatisation n'offre pas. L'IA, et notamment les LLM, est l'une des pistes pour les apporter : c'est l'objet de la partie suivante.
