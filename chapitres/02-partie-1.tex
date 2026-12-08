@@ -62,4 +62,62 @@ Ce modèle est détaillé en partie~\ref{chap:partie-3}, où il est appliqué au
 
 Étant donné le grand nombre d'exigences à satisfaire, le passage d'un réseau automatisé à un réseau autonome doit se faire progressivement. Afin de mesurer cette progression, le TM Forum a défini une échelle commune des niveaux d'autonomie \cite{tmforum2019}. Elle comprend six niveaux : le plus bas (niveau 0) étant une gestion entièrement manuelle et le plus haut (niveau 5) un réseau entièrement autonome. Entre les deux, le système assiste d'abord l'humain, puis prend en charge une part croissante des décisions, d'abord dans des situations limitées. Ce qui distingue les niveaux est donc la part des décisions prises par le système plutôt que par l'humain. La partie~\ref{chap:partie-3} s'appuie sur cette échelle pour situer les LLM et les agents.
 
-Monter dans cette échelle suppose des capacités d'analyse et de décision que la simple automatisation n'offre pas. L'IA, et notamment les LLM, est l'une des pistes pour les apporter : c'est l'objet de la partie suivante.
+Monter dans cette échelle suppose des capacités d'analyse et de décision que la simple automatisation n'offre pas. L'IA, et notamment les LLM, est l'une des pistes pour les apporter : c'est l'objet de la section suivante.
+
+\section{Les approches d'IA candidates}
+
+Il n'existe pas de définition unique de l'intelligence artificielle. Nous retenons celle de l'OCDE, selon laquelle un système d'IA déduit, à partir des entrées qu'il reçoit, comment générer des résultats (prédictions, contenus, recommandations ou décisions) pouvant influencer son environnement, avec un niveau d'autonomie variable \cite{oecd2024}. On distingue les approches symboliques, fondées sur des règles, et les approches par apprentissage : supervisé, non supervisé, par renforcement et apprentissage profond.
+
+Tandis que l'administration traditionnelle s'appuie sur des règles et seuils écrits manuellement, les approches par apprentissage permettent une adaptabilité puisqu'elles apprennent à partir de données.
+
+Depuis les premiers modèles de neurones artificiels en 1943, le concept de « machine qui apprend » est devenu un sous-domaine central de l'IA. En 1959, Arthur Samuel définit le machine learning comme « le domaine d'étude qui donne aux ordinateurs la capacité d'apprendre sans être explicitement programmés » \cite{boutaba2018}.
+
+À présent, le ML sait traiter quatre grands types de problèmes : le regroupement (\emph{clustering}), la classification, la régression et l'extraction de règles \cite{boutaba2018}. Ces techniques peuvent être appliquées aux réseaux afin d'identifier et d'exploiter des motifs cachés, dans le but de décrire des résultats sous forme de regroupements de données, de prédire le résultat d'évènements futurs ou encore d'évaluer le résultat d'une séquence de données.
+
+Il existe plusieurs types d'apprentissage automatique : nous présenterons d'abord l'apprentissage supervisé, puis non supervisé, puis par renforcement, et enfin les LLM.
+
+\paragraph{Apprentissage supervisé.}
+L'apprentissage supervisé consiste à entraîner un algorithme lorsque l'on dispose de données étiquetées, c'est-à-dire dont on connaît la sortie voulue. L'objectif est que l'algorithme apprenne, à partir d'exemples dont on connaît la bonne réponse, à prédire la sortie pour de nouvelles entrées \cite{boutaba2018}. Les deux types de problèmes les plus couramment abordés dans ce type d'apprentissage sont la régression, lorsque la sortie peut prendre des valeurs continues, et la classification, lorsque la sortie est un choix parmi plusieurs options possibles.
+
+Les modèles de prédiction de traffic sont un exemple de problèmes de régression. Le but est d'obtenir un modèle de régression qui corrèle le volume de trafic futur en analysant des mesures passées du volume de trafic \cite{boutaba2018}.
+
+Pour ce qui est des problèmes de classification, un des premiers travaux utilisant le ML a été effectué par Roughan et al. \cite{boutaba2018}. Le but était de classifier à quelle application appartenait un flux à partir de ses caractéristiques. Une des limites de cette utilisation est qu'on doit disposer des caractéristiques étiquetées à l'avance, ce qui n'est pas forcément le cas dans des conditions réelles.
+
+\paragraph{Apprentissage non supervisé.}
+Contrairement au cas précédent, dans l'apprentissage non supervisé, les sorties à prédire ne sont pas prédéterminées : on ne précise pas à l'algorithme la nature de la sortie. L'apprentissage non supervisé porte principalement sur des problèmes de regroupement (\emph{clustering}). Le but est de séparer les données en un nombre donné de groupes : l'algorithme doit chercher des caractéristiques communes afin de regrouper correctement les données d'entrée \cite{boutaba2018}.
+
+Une application intéressante pour les réseaux est le regroupement de flux sans connaître leur application à l'avance. L'algorithme s'appuie alors sur les similarités dans les motifs ainsi que les données (si celles-ci sont accessibles). Bien sûr, l'apprentissage non supervisé dans ce problème de regroupement a ses limites: il est difficile de supposer qu'un regroupement de flux correspond bel et bien a une application, comme beaucoup de de caractéristiques accessibles des flux peuvent être similaires entre plusieurs applications.
+
+Un autre exemple de mise en oeuvre d'apprentissage non supervisé est la détection d'anomalie. Une base de comportements différents sont donnés à l'algorithme d'apprentissage, et ce dernier est entraîné à chercher des motifs et des comportements subtils. L'idée est que les comportements bénins sont plus communs, tandis que ceux qui présentent une anomalie sont plus rares et ressortiront du lot: c'est ainsi que l'algorithme peut les différencier. En revanche, cette méthode peut être à l'origine de beaucoup de fausses alertes, c'est la principale raison pour laquelle la détection d'anomalies reste peu adoptée en conditions réelles.
+
+\paragraph{Apprentissage par renforcement.}
+L'objectif de l'apprentissage par renforcement est d'apprendre en interagissant avec son environnement. L'agent doit choisir une action parmi un ensemble d'actions possibles, en se basant sur son environnement, qui se matérialise pour lui sous forme de données d'entrée. Après chaque décision, un signal lui indique s'il a bien ou mal agi, et c'est grâce à ce signal qu'il améliore son comportement. Ce sont les notions d'action et de signal positif ou négatif qui différencient l'apprentissage par renforcement des apprentissages supervisé et non supervisé \cite{boutaba2018}.
+
+Le Q-routing est un exemple d'utilisation de l'apprentissage par renforcement. Le but est que l'algorithme effectue le routage de la manière la plus efficace, en utilisant comme critère principal le temps de livraison des paquets : chaque routeur apprend, à partir des délais observés, vers quel voisin envoyer chaque paquet. Sur un réseau de test de 36 nœuds, cette méthode a obtenu de meilleurs temps de livraison que le routage par plus court chemin \cite{boutaba2018}. Elle reste cependant difficile à appliquer à grande échelle : lorsque de nombreux agents apprennent ensemble, il est difficile de leur fixer un objectif commun, leur coordination est coûteuse et l'apprentissage peut être très long \cite{boutaba2018}.
+
+\paragraph{Vers les LLM.}
+Ces différentes approches ont une limite commune : elles demandent souvent des données étiquetées, rares et coûteuses à obtenir, et il faut en général entraîner un modèle pour chaque tâche, puis le réentraîner lorsque le réseau évolue \cite{boutaba2018}. C'est pour ces raisons que, plus récemment, l'attention s'est tournée vers les grands modèles de langage (LLM) pour améliorer la gestion des réseaux. Les LLM sont capables de s'appuyer sur de la documentation textuelle non nécessairement structurée et peuvent comprendre des instructions en langage naturel. En plus de la configuration, ils peuvent se révéler utiles pour la surveillance des réseaux et l'aide au diagnostic \cite{hong2025}. Leur fonctionnement et leurs usages sont détaillés au chapitre~\ref{chap:partie-2}.
+
+Le tableau~\ref{tab:approches-ia} résume les approches présentées dans cette section.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{2.6cm} p{3.3cm} p{3.8cm} p{4.3cm}}
+\hline
+\textbf{Approche} & \textbf{Données nécessaires} & \textbf{Exemple réseau} & \textbf{Limite principale} \\
+\hline
+Règles écrites à la main & Aucune donnée d'entraînement : règles et seuils fixés par un administrateur & Surveillance par seuils (section~2.1) & Ne s'adapte pas aux conditions dynamiques du réseau, nombreuses fausses alertes \\
+\hline
+Apprentissage supervisé & Données étiquetées & Prédiction du trafic, identification de l'application d'un flux & Étiquettes rarement disponibles en conditions réelles \\
+\hline
+Apprentissage non supervisé & Données non étiquetées & Regroupement de flux, détection d'anomalies & Groupes difficiles à interpréter, nombreuses fausses alertes \\
+\hline
+Apprentissage par renforcement & Interactions avec l'environnement et signal de récompense & Q-routing & Difficile à appliquer à grande échelle \\
+\hline
+LLM & Modèle déjà entraîné, complété au besoin par de la documentation & Configuration, surveillance, aide au diagnostic & Fiabilité des réponses à vérifier (chapitre~5) \\
+\hline
+\end{tabular}
+\caption{Comparaison des approches d'IA candidates pour l'administration des réseaux \cite{boutaba2018, hong2025}}
+\label{tab:approches-ia}
+\end{table}
