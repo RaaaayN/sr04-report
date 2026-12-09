@@ -7,7 +7,7 @@
 \section{Limites des LLM : hallucinations, non-déterminisme, compréhension imparfaite, données obsolètes}
 \label{sec:limites-llm}
 
-Les parties précédentes ont montré que les LLM et les agents pouvaient apporter une aide réelle à l'administration des réseaux. Leur utilisation reste cependant limitée aujourd'hui, en particulier lorsqu'il s'agit d'agir directement sur l'infrastructure. Une première série de limites tient au fonctionnement même des modèles.
+Les chapitres précédents ont montré que les LLM et les agents pouvaient apporter une aide réelle à l'administration des réseaux. Leur utilisation reste cependant limitée aujourd'hui, en particulier lorsqu'il s'agit d'agir directement sur l'infrastructure. Une première série de limites tient au fonctionnement même des modèles.
 
 La plus connue est le phénomène d'hallucination, c'est-à-dire la production d'une réponse qui paraît plausible mais qui est fausse ou qui ne repose sur aucune donnée réelle \cite{ji2023}. Dans le domaine des réseaux, un modèle pourrait par exemple proposer une commande qui n'existe pas, utiliser la syntaxe d'un autre constructeur ou donner une explication de panne convaincante mais incorrecte. Comme évoqué au chapitre~\ref{chap:partie-2}, des travaux ont montré qu'un LLM utilisé seul produisait des configurations de routeurs comportant des erreurs, et que leur qualité s'améliorait lorsque le modèle était associé à des outils de vérification capables de détecter ces erreurs et de les lui signaler \cite{mondal2023}. La fiabilité ne dépendrait donc pas uniquement du modèle, mais aussi des mécanismes de contrôle qui l'entourent.
 

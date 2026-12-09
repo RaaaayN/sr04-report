@@ -2,6 +2,7 @@
 \label{chap:partie-1}
 
 \section{Complexification des infrastructures, limites de l'administration manuelle}
+\label{sec:limites-manuel}
 
 Traditionnellement, la surveillance des réseaux repose sur des règles et des seuils configurés manuellement par un administrateur sur chaque équipement. Les équipements remontent des informations (métriques, journaux) vers un outil de supervision, et des alertes sont alors déclenchées si des conditions prédéfinies sont remplies. Ce modèle permet une surveillance simple et indépendante des constructeurs.
 
@@ -88,7 +89,7 @@ Contrairement au cas précédent, dans l'apprentissage non supervisé, les sorti
 
 Une application intéressante pour les réseaux est le regroupement de flux sans connaître leur application à l'avance. L'algorithme s'appuie alors sur les similarités dans les motifs ainsi que les données (si celles-ci sont accessibles). Bien sûr, l'apprentissage non supervisé dans ce problème de regroupement a ses limites: il est difficile de supposer qu'un regroupement de flux correspond bel et bien à une application, car beaucoup de caractéristiques accessibles des flux peuvent être similaires entre plusieurs applications \cite{boutaba2018}.
 
-Un autre exemple de mise en \oe uvre d'apprentissage non supervisé est la détection d'anomalies. Une base de comportements différents est donnée à l'algorithme d'apprentissage, et ce dernier est entraîné à chercher des motifs et des comportements subtils. L'idée est que les comportements bénins sont plus communs, tandis que ceux qui présentent une anomalie sont plus rares et ressortiront du lot: c'est ainsi que l'algorithme peut les différencier. En revanche, cette méthode peut être à l'origine de beaucoup de fausses alertes, c'est la principale raison pour laquelle la détection d'anomalies reste peu adoptée en conditions réelles \cite{boutaba2018}.
+Un autre exemple de mise en \oe uvre d'apprentissage non supervisé est la détection d'anomalies. Une base de comportements différents est donnée à l'algorithme d'apprentissage, et ce dernier est entraîné à chercher des motifs et des comportements subtils. L'idée est que les comportements bénins sont plus communs, tandis que ceux qui présentent une anomalie sont plus rares et ressortiront du lot: c'est ainsi que l'algorithme peut les différencier. En revanche, cette méthode peut être à l'origine de beaucoup de fausses alertes ; c'est la principale raison pour laquelle la détection d'anomalies reste peu adoptée en conditions réelles \cite{boutaba2018}.
 
 \paragraph{Apprentissage par renforcement.}
 L'objectif de l'apprentissage par renforcement est d'apprendre en interagissant avec son environnement. L'agent doit choisir une action parmi un ensemble d'actions possibles, en se basant sur son environnement, qui se matérialise pour lui sous forme de données d'entrée. Après chaque décision, un signal lui indique s'il a bien ou mal agi, et c'est grâce à ce signal qu'il améliore son comportement. Ce sont les notions d'action et de signal positif ou négatif qui différencient l'apprentissage par renforcement des apprentissages supervisé et non supervisé \cite{boutaba2018}.
@@ -103,11 +104,11 @@ Le tableau~\ref{tab:approches-ia} résume les approches présentées dans cette 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{p{2.6cm} p{3.3cm} p{3.8cm} p{4.3cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.3cm}}
 \hline
 \textbf{Approche} & \textbf{Données nécessaires} & \textbf{Exemple réseau} & \textbf{Limite principale} \\
 \hline
-Règles écrites à la main & Aucune donnée d'entraînement : règles et seuils fixés par un administrateur & Surveillance par seuils (section~2.1) & Ne s'adapte pas aux conditions dynamiques du réseau, nombreuses fausses alertes \\
+Règles écrites à la main & Aucune donnée d'entraînement : règles et seuils fixés par un administrateur & Surveillance par seuils (section~\ref{sec:limites-manuel}) & Ne s'adapte pas aux conditions dynamiques du réseau, nombreuses fausses alertes \\
 \hline
 Apprentissage supervisé & Données étiquetées & Prédiction du trafic, identification de l'application d'un flux & Étiquettes rarement disponibles en conditions réelles \\
 \hline
@@ -115,7 +116,7 @@ Apprentissage non supervisé & Données non étiquetées & Regroupement de flux,
 \hline
 Apprentissage par renforcement & Interactions avec l'environnement et signal de récompense & Q-routing & Difficile à appliquer à grande échelle \\
 \hline
-LLM & Modèle déjà entraîné, complété au besoin par de la documentation & Configuration, surveillance, aide au diagnostic & Fiabilité des réponses à vérifier (chapitre~5) \\
+LLM & Modèle déjà entraîné, complété au besoin par de la documentation & Configuration, surveillance, aide au diagnostic & Fiabilité des réponses à vérifier (chapitre~\ref{chap:partie-4}) \\
 \hline
 \end{tabular}
 \caption{Comparaison des approches d'IA candidates pour l'administration des réseaux \cite{boutaba2018, hong2025}}
